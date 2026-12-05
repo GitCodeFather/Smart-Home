@@ -100,28 +100,47 @@ class SensorDetailSerializer(serializers.ModelSerializer):
 
 Поле опциональное — некоторые датчики прикладывают фото, а некоторые — нет. Для старых датчиков ничего не ломается.
 
-## Документация по проекту
 
-Для запуска проекта необходимо установить зависимости:
+## Запуск в Docker
+
+Нужен установленный Docker.
+
+1. Создайте файл `.env` рядом с `manage.py`:
+
+```text
+SECRET_KEY=любая-длинная-строка
+DEBUG=True
+ALLOWED_HOSTS=localhost,127.0.0.1
+```
+
+2. Соберите образ:
 
 ```bash
-pip install -r requirements.txt
-```
-Настроить подключение к PostgreSQL в `settings.py` и указать пароль базы данных в переменной окружения `DB_PASSWORD`.
-
-```powershell
-$env:DB_PASSWORD = "ваш_пароль_от_postgres"
+docker build -t smart-home .
 ```
 
-Применить миграции и загрузить тестовые данные:
+3. Запустите контейнер:
 
 ```bash
-python manage.py migrate
-python manage.py loaddata sample_data
+docker run -d -p 8000:8000 --env-file .env --name smart-home-container smart-home
 ```
 
-Выполнить команду:
+4. Загрузите тестовые данные:
 
 ```bash
-python manage.py runserver
+docker exec smart-home-container python manage.py loaddata sample_data
 ```
+
+5. Проверьте API: `http://localhost:8000/api/sensors/` или запросы из файла `requests.http`.
+
+Полезные команды:
+
+```bash
+docker ps                                # запущенные контейнеры
+docker logs smart-home-container         # логи
+docker stop smart-home-container         # остановить
+docker start smart-home-container        # запустить снова
+docker rm smart-home-container           # удалить контейнер
+```
+
+База SQLite хранится внутри контейнера и удаляется вместе с ним.
